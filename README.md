@@ -4,12 +4,14 @@ Un sistema web completo para la gestión de reportes de equipos, desarrollado co
 
 ## 🚀 Características
 
-- **Frontend React**: Interfaz moderna y responsiva
-- **Backend Express**: API RESTful robusta
+- **Frontend React**: Interfaz moderna y responsiva con navegación entre vistas
+- **Backend Express**: API RESTful robusta con soporte para archivos
 - **CRUD Completo**: Crear, leer, actualizar y eliminar reportes
-- **Validaciones**: Límite de 1000 caracteres en mensajes
+- **Archivos Adjuntos**: Subida y descarga de archivos (imágenes, PDF, documentos)
+- **Validaciones**: Límite de 1000 caracteres en mensajes y validación de archivos
+- **Vistas Separadas**: Navegación clara entre crear reportes y visualizar enviados
+- **Diseño Moderno**: Interfaz limpia con tarjetas, bordes redondeados y sombras
 - **Tiempo Real**: Actualización automática de la lista de reportes
-- **Diseño Intuitivo**: Interfaz fácil de usar basada en el diseño proporcionado
 
 ## 📁 Estructura del Proyecto
 
@@ -22,6 +24,7 @@ sistema-registro-equipos/
 │   │   └── Report.js
 │   ├── routes/             # Definición de rutas
 │   │   └── reportRoutes.js
+│   ├── uploads/            # Archivos subidos (creado automáticamente)
 │   ├── package.json        # Dependencias del backend
 │   └── index.js           # Servidor principal
 ├── frontend/               # Aplicación React
@@ -29,16 +32,20 @@ sistema-registro-equipos/
 │   │   └── index.html
 │   ├── src/               # Código fuente
 │   │   ├── components/    # Componentes React
-│   │   │   ├── ReportForm.js
-│   │   │   └── ReportList.js
+│   │   │   ├── Navigation.js    # Navegación entre vistas
+│   │   │   ├── ReportForm.js    # Formulario de creación
+│   │   │   └── ReportList.js    # Lista de reportes
 │   │   ├── styles/        # Estilos CSS
 │   │   │   ├── index.css
+│   │   │   ├── Navigation.css
 │   │   │   ├── ReportForm.css
 │   │   │   └── ReportList.css
 │   │   ├── App.js         # Componente principal
 │   │   └── index.js       # Punto de entrada
 │   └── package.json       # Dependencias del frontend
-└── README.md              # Este archivo
+├── start.bat              # Script de inicio para Windows
+├── .gitignore            # Archivos a ignorar
+└── README.md             # Este archivo
 ```
 
 ## 🛠️ Instalación y Configuración
@@ -95,67 +102,57 @@ El frontend se ejecutará en: http://localhost:3001 (o el siguiente puerto dispo
 
 ### Opción 2: Ejecución con un solo comando (Windows)
 
-Crear un archivo `start.bat` en la raíz del proyecto:
-
-```batch
-@echo off
-echo Iniciando Sistema de Registro de Equipos...
-start cmd /k "cd backend && npm run dev"
-timeout /t 3
-start cmd /k "cd frontend && npm start"
-echo Aplicacion iniciada!
-```
+Doble clic en el archivo `start.bat` en la raíz del proyecto.
 
 ## 📋 Uso de la Aplicación
 
-### Crear un Reporte
+### Vista 1: Crear Reporte
 
 1. Abre tu navegador en http://localhost:3001
-2. Completa el formulario con:
+2. En la navegación, selecciona "Crear Reporte" (vista por defecto)
+3. Completa el formulario con:
    - **Para**: Destinatario del reporte
    - **Título**: Asunto del reporte
    - **De**: Remitente del reporte
    - **Mensaje**: Descripción detallada (máximo 1000 caracteres)
-3. Haz clic en el botón morado "Enviar"
+4. **Adjuntar archivo (opcional)**:
+   - Haz clic en el ícono de clip 📎
+   - Selecciona un archivo (imágenes, PDF, Word, texto)
+   - Máximo 10MB por archivo
+   - Para quitar el archivo, haz clic en la ✕ roja
+5. **Limpiar formulario**: Usa el ícono de papelera para borrar todo
+6. Haz clic en el botón morado "Enviar"
+7. Verás un mensaje de confirmación y serás redirigido a la vista de reportes
 
-### Visualizar Reportes
+### Vista 2: Reportes Enviados
 
-- Los reportes aparecen automáticamente en la sección "Reportes Enviados"
-- Cada reporte muestra toda la información enviada
-- Puedes eliminar reportes individuales con el botón "Eliminar"
+1. En la navegación, selecciona "Reportes Enviados"
+2. Visualiza todos los reportes enviados en formato de tarjetas
+3. Cada reporte muestra:
+   - Para, Título, De, Mensaje
+   - Fecha de creación
+   - Archivo adjunto (si existe) con opción de descarga
+4. Puedes eliminar reportes individuales
+5. Si no hay reportes, verás un mensaje informativo
 
-### Probar la API (Opcional)
+### Funcionalidades de Archivos
 
-Puedes probar los endpoints directamente:
-
-```bash
-# Obtener todos los reportes
-curl http://localhost:3000/api/reports
-
-# Crear un nuevo reporte
-curl -X POST http://localhost:3000/api/reports \
-  -H "Content-Type: application/json" \
-  -d '{
-    "para": "Administrador",
-    "titulo": "Reporte de prueba",
-    "de": "Usuario Test",
-    "mensaje": "Este es un mensaje de prueba"
-  }'
-
-# Health check
-curl http://localhost:3000/health
-```
+- **Tipos permitidos**: Imágenes (JPG, PNG, GIF), PDF, Word, texto
+- **Tamaño máximo**: 10MB por archivo
+- **Visualización**: Iconos específicos según tipo de archivo
+- **Descarga**: Clic en el botón de descarga ⬇️ para obtener el archivo
 
 ## 🔧 Endpoints de la API
 
 | Método | Endpoint | Descripción |
 |--------|----------|-------------|
 | GET | `/api/reports` | Obtener todos los reportes |
-| POST | `/api/reports` | Crear un nuevo reporte |
+| POST | `/api/reports` | Crear un nuevo reporte (con archivo opcional) |
 | GET | `/api/reports/:id` | Obtener reporte por ID |
 | PUT | `/api/reports/:id` | Actualizar reporte |
 | DELETE | `/api/reports/:id` | Eliminar reporte específico |
 | DELETE | `/api/reports` | Eliminar todos los reportes |
+| GET | `/uploads/:filename` | Descargar archivo adjunto |
 | GET | `/health` | Health check del servidor |
 
 ## 🎯 Funcionalidades Implementadas
@@ -163,25 +160,29 @@ curl http://localhost:3000/health
 ### MVP Funcionando (30 pts)
 - ✅ CRUD completo de reportes
 - ✅ Formulario funcional con validaciones
-- ✅ Visualización de reportes en tiempo real
+- ✅ Manejo de archivos adjuntos
+- ✅ Visualización de reportes en vistas separadas
 - ✅ Backend en localhost:3000
-- ✅ Frontend en React con interfaz intuitiva
+- ✅ Frontend en React con navegación
 
 ### Estructura Visual (10 pts)
-- ✅ Diseño basado en la imagen proporcionada
-- ✅ Formulario con campos: Para, Título, De, Mensaje
-- ✅ Botón morado "Enviar"
-- ✅ Contador de caracteres (máximo 1000)
-- ✅ Iconos decorativos en el formulario
-- ✅ Lista de reportes con diseño de tarjetas
+- ✅ Diseño moderno, limpio y minimalista
+- ✅ Vistas separadas con navegación clara
+- ✅ Formulario centrado con campos requeridos
+- ✅ Solo dos íconos funcionales (adjuntar y limpiar)
+- ✅ Botón morado "Enviar" con confirmación visual
+- ✅ Tarjetas con bordes redondeados y sombras
+- ✅ Manejo visual de archivos adjuntos
+- ✅ Diseño responsivo
 
 ### Buenas Prácticas (5 pts)
 - ✅ Código organizado en carpetas separadas
-- ✅ Separación clara entre frontend y backend
-- ✅ Comentarios en el código
+- ✅ Separación clara entre vistas
+- ✅ Componentes React modulares
+- ✅ Manejo correcto del estado
+- ✅ Validaciones en frontend y backend
 - ✅ Manejo de errores
-- ✅ Validaciones tanto en frontend como backend
-- ✅ Estructura de archivos coherente
+- ✅ Comentarios en el código
 
 ## 🔍 Solución de Problemas
 
@@ -190,18 +191,18 @@ curl http://localhost:3000/health
 - Ejecuta `npm install` para instalar dependencias
 - Verifica que el puerto 3000 esté disponible
 
+### Error al subir archivos
+- Verifica que el archivo sea menor a 10MB
+- Asegúrate de que sea un tipo de archivo permitido
+- El directorio `backend/uploads` se crea automáticamente
+
+### Los archivos no se descargan
+- Verifica que el backend esté ejecutándose
+- Los archivos se sirven desde `http://localhost:3000/uploads/`
+
 ### El frontend no se conecta al backend
 - Asegúrate de que el backend esté ejecutándose en localhost:3000
 - Verifica la configuración del proxy en `frontend/package.json`
-- Revisa la consola del navegador para errores
-
-### Error de CORS
-- El backend ya incluye configuración CORS
-- Si persiste, verifica que ambos servidores estén ejecutándose
-
-### Los reportes no se guardan
-- Los reportes se almacenan en memoria (se pierden al reiniciar el servidor)
-- Esto es normal para el MVP, los datos persisten mientras el servidor esté activo
 
 ## 🚀 Futuras Mejoras
 
@@ -210,25 +211,29 @@ curl http://localhost:3000/health
 - [ ] Autenticación de usuarios
 - [ ] Paginación de reportes
 - [ ] Búsqueda y filtros
+- [ ] Previsualización de imágenes
 
 ### Mediano Plazo
-- [ ] Adjuntar archivos a los reportes
 - [ ] Notificaciones por email
 - [ ] Dashboard con estadísticas
 - [ ] Exportar reportes a PDF/Excel
+- [ ] Comentarios en reportes
+- [ ] Categorías de reportes
 
 ### Largo Plazo
 - [ ] Aplicación móvil
 - [ ] Sistema de roles y permisos
 - [ ] Integración con sistemas externos
 - [ ] Análisis avanzado de datos
+- [ ] Flujos de aprobación
 
 ## 📝 Notas Técnicas
 
 - **Almacenamiento**: Los datos se guardan en memoria del servidor (se pierden al reiniciar)
+- **Archivos**: Se almacenan en `backend/uploads/` (persisten al reiniciar)
 - **Puerto Backend**: 3000 (configurable via variable de entorno PORT)
 - **Puerto Frontend**: 3001 (asignado automáticamente por React)
-- **Base de Datos**: No implementada en el MVP (usar memoria)
+- **Límites**: 10MB por archivo, 1000 caracteres por mensaje
 
 ## 👥 Contribución
 

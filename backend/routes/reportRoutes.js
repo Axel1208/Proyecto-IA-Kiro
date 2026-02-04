@@ -8,8 +8,19 @@ const reportController = require('../controllers/reportController');
 
 // Ruta base: /api/reports
 
-// POST /api/reports - Crear un nuevo reporte
-router.post('/', reportController.createReport);
+// POST /api/reports - Crear un nuevo reporte (con archivo opcional)
+router.post('/', (req, res, next) => {
+  const upload = req.app.locals.upload;
+  upload.single('archivo')(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({
+        success: false,
+        message: err.message
+      });
+    }
+    reportController.createReport(req, res);
+  });
+});
 
 // GET /api/reports - Obtener todos los reportes
 router.get('/', reportController.getAllReports);

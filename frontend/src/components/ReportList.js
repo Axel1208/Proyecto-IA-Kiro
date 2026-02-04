@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { reportService, fileUtils } from '../services/apiService';
 import '../styles/ReportList.css';
 
 const ReportList = ({ refreshTrigger }) => {
@@ -11,8 +12,7 @@ const ReportList = ({ refreshTrigger }) => {
       setLoading(true);
       setError('');
       
-      const response = await fetch('/api/reports');
-      const result = await response.json();
+      const result = await reportService.getAll();
       
       if (result.success) {
         setReports(result.data || []);
@@ -20,7 +20,7 @@ const ReportList = ({ refreshTrigger }) => {
         setError(result.message || 'Error al cargar los reportes');
       }
     } catch (error) {
-      setError('Error de conexión. Verifica que el servidor esté ejecutándose.');
+      setError(error.message);
     } finally {
       setLoading(false);
     }
@@ -32,11 +32,7 @@ const ReportList = ({ refreshTrigger }) => {
     }
 
     try {
-      const response = await fetch(`/api/reports/${reportId}`, {
-        method: 'DELETE'
-      });
-      
-      const result = await response.json();
+      const result = await reportService.delete(reportId);
       
       if (result.success) {
         setReports(prev => prev.filter(report => report.id !== reportId));
@@ -44,7 +40,7 @@ const ReportList = ({ refreshTrigger }) => {
         alert('Error al eliminar el reporte: ' + result.message);
       }
     } catch (error) {
-      alert('Error de conexión al eliminar el reporte');
+      alert('Error al eliminar el reporte: ' + error.message);
     }
   };
 
@@ -59,6 +55,14 @@ const ReportList = ({ refreshTrigger }) => {
     });
   };
 
+  const getFileIcon = (mimetype) => {
+    if (mimetype.startsWith('image/')) return '🖼️';
+    if (mimetype === 'application/pdf') return '📄';
+    if (mimetype.includes('word')) return '📝';
+    if (mimetype === 'text/plain') return '📄';
+    return '📎';
+  };
+
   useEffect(() => {
     fetchReports();
   }, [refreshTrigger]);
@@ -66,7 +70,10 @@ const ReportList = ({ refreshTrigger }) => {
   if (loading) {
     return (
       <div className="reports-section">
-        <div className="loading">Cargando reportes...</div>
+        <div className="loading">
+          <div className="loading-spinner"></div>
+          <p>Cargando reportes...</p>
+        </div>
       </div>
     );
   }
@@ -74,7 +81,16 @@ const ReportList = ({ refreshTrigger }) => {
   if (error) {
     return (
       <div className="reports-section">
-        <div className="error">{error}</div>
+        <div className="error">
+          <h3>❌ Error al cargar reportes</h3>
+          <p>{error}</p>
+          <button 
+            className="retry-button"
+            onClick={fetchReports}
+          >
+            🔄 Reintentar
+          </button>
+        </div>
       </div>
     );
   }
@@ -120,6 +136,33 @@ const ReportList = ({ refreshTrigger }) => {
               <div className="report-message">
                 {report.mensaje}
               </div>
+
+              {/* Mostrar archivo adjunto si existe */}
+              {report.archivo && (
+                <div className="report-attachment">
+                  <div className="attachment-header">
+                    <span className="attachment-label">📎 Archivo adjunto:</span>
+                  </div>
+                  <div className="attachment-info">
+                    <div className="attachment-icon">
+                      {getFileIcon(report.archivo.mimetype)}
+                    </div>
+                    <div className="attachment-details">
+                      <div className="attachment-name">{report.archivo.originalName}</div>
+                      <div className="attachment-size">{fileUtils.formatSize(report.archivo.size)}</div>
+                    </div>
+                    <a 
+                      href={fileUtils.getDownloadUrl(report.archivo.filename)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="download-btn"
+                      title="Descargar archivo"
+                    >
+                      ⬇️
+                    </a>
+                  </div>
+                </div>
+              )}
               
               <div className="report-actions">
                 <button 

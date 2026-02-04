@@ -9,8 +9,20 @@ const reportController = {
   createReport: (req, res) => {
     try {
       const { para, titulo, de, mensaje } = req.body;
+      let archivo = null;
       
-      const newReport = ReportModel.create({ para, titulo, de, mensaje });
+      // Si hay archivo adjunto
+      if (req.file) {
+        archivo = {
+          filename: req.file.filename,
+          originalName: req.file.originalname,
+          mimetype: req.file.mimetype,
+          size: req.file.size,
+          url: `/uploads/${req.file.filename}`
+        };
+      }
+      
+      const newReport = ReportModel.create({ para, titulo, de, mensaje, archivo });
       
       res.status(201).json({
         success: true,

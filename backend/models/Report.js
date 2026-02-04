@@ -4,12 +4,13 @@
  */
 
 class Report {
-  constructor(para, titulo, de, mensaje) {
+  constructor(para, titulo, de, mensaje, archivo = null) {
     this.id = Date.now().toString();
     this.para = para;
     this.titulo = titulo;
     this.de = de;
     this.mensaje = mensaje;
+    this.archivo = archivo; // { filename, originalName, mimetype, size }
     this.fechaCreacion = new Date().toISOString();
   }
 }
@@ -20,7 +21,7 @@ let reports = [];
 const ReportModel = {
   // Crear un nuevo reporte
   create: (reportData) => {
-    const { para, titulo, de, mensaje } = reportData;
+    const { para, titulo, de, mensaje, archivo } = reportData;
     
     // Validaciones básicas
     if (!para || !titulo || !de || !mensaje) {
@@ -31,7 +32,7 @@ const ReportModel = {
       throw new Error('El mensaje no puede exceder 1000 caracteres');
     }
     
-    const newReport = new Report(para, titulo, de, mensaje);
+    const newReport = new Report(para, titulo, de, mensaje, archivo);
     reports.push(newReport);
     return newReport;
   },
